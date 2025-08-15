@@ -1,19 +1,49 @@
 let context = #{};
 
-// This generally comes from ANSWERS, but prompting for it ensures it is in the context 
-context += prompt("Project Author:", "author_full", #{
-    placeholder: "Your Name <your.name@example.com>",
+if switch_enabled("debug-answers") {
+    log(Info, `${archetect::archetype::description()} Answers:`);
+    display(as_yaml(ANSWERS));
+}
+
+context += prompt("Project Prefix:", "prefix-name", #{
+    cases: [
+        CasedIdentityCasedValue(PROGRAMMING_CASES),
+        FixedKeyCasedValue("prefix-title", TitleCase),
+    ],
 });
 
-context += prompt("Project Name:", "archetype-name", #{
-  cases: [
-    CasedValue(KebabCase), 
-  ], 
+let suffix_options = ANSWERS.suffix_options;
+let suffix_default = ANSWERS.suffix_default;
+
+if suffix_options != () && type_of(suffix_options) == "array" {
+    context += prompt("Project Suffix:", "suffix-name", #{
+        defaults_with: suffix_default,
+        type: Select(suffix_options),
+        cases: [
+            CasedIdentityCasedValue(PROGRAMMING_CASES),
+            FixedKeyCasedValue("suffix-title", TitleCase),
+        ],
+    });
+} else {
+    context += prompt("Project Suffix:", "suffix-name", #{
+        defaults_with: suffix_default,
+        cases: [
+            CasedIdentityCasedValue(PROGRAMMING_CASES),
+            FixedKeyCasedValue("suffix-title", TitleCase),
+        ],
+    });
+}
+
+context += set("project-name", render("{{ prefix-name }}-{{ suffix-name }}", context), #{
+    cases: [
+        CasedIdentityCasedValue(PROGRAMMING_CASES),
+        FixedKeyCasedValue("project-title", TitleCase),
+    ],
 });
 
-context += prompt("Greeting:", "greeting", #{
-  defaults_with: "Hello, World!",
-  help: "Cliche greeting",
-});
+if switch_enabled("debug-context") {
+    log(Info, `${archetect::archetype::description()} Answers:`);
+    display(as_yaml(context));
+}
 
-render(Directory("contents"), context)
+context
