@@ -6,6 +6,7 @@ if switch_enabled("debug-answers") {
 }
 
 context += prompt("Project Prefix:", "prefix-name", #{
+    placeholder: "Example",
     cases: [
         CasedIdentityCasedValue(PROGRAMMING_CASES),
         FixedKeyCasedValue("prefix-title", TitleCase),
@@ -17,6 +18,7 @@ let suffix_default = ANSWERS.suffix_default;
 
 if suffix_options != () && type_of(suffix_options) == "array" {
     context += prompt("Project Suffix:", "suffix-name", #{
+        help: "Project Type Qualifier",
         defaults_with: suffix_default,
         type: Select(suffix_options),
         cases: [
@@ -26,6 +28,7 @@ if suffix_options != () && type_of(suffix_options) == "array" {
     });
 } else {
     context += prompt("Project Suffix:", "suffix-name", #{
+        help: "Project Type Qualifier",
         defaults_with: suffix_default,
         cases: [
             CasedIdentityCasedValue(PROGRAMMING_CASES),
